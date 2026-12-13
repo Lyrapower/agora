@@ -46,6 +46,8 @@ export function captureAttribution(searchParams: URLSearchParams): CheckoutAttri
     const stored: StoredAttribution = { ...attribution, capturedAt: Date.now() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {
+    // A failed replacement must not credit the previous campaign.
+    removeStored();
     return attribution;
   }
   return attribution;

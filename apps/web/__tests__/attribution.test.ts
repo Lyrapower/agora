@@ -109,6 +109,14 @@ describe("attribution", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ utmSource: 123 }));
     expect(getCheckoutAttribution()).toBeUndefined();
   });
+  it("does not reuse an earlier campaign when the replacement write fails", () => {
+    captureAttribution(new URLSearchParams("utm_campaign=first"));
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    captureAttribution(new URLSearchParams("utm_campaign=second"));
+    expect(getCheckoutAttribution()).toBeUndefined();
+  });
   describe("30-day expiry", () => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     const NOW = new Date("2026-11-24T12:00:00Z");
